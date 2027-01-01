@@ -1,0 +1,708 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sprinto Admin — لوحة التحكم الشاملة</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#7A3494">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Baloo+Bhaijaan+2:wght@600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+<link rel="icon" type="image/png" href="favicon.png">
+<style>
+:root {
+  --bg: #100815;
+  --bg-2: #170D1E;
+  --surface: #1F1228;
+  --surface-2: #281733;
+  --surface-3: #321E40;
+  --line: rgba(235, 205, 255, 0.10);
+  --line-strong: rgba(235, 205, 255, 0.20);
+  --text: #F8F4FA;
+  --muted: #CBBBD4;
+  --dim: #9E89AB;
+  --brand: #D89BF0;
+  --brand-deep: #7A3494;
+  --brand-soft: rgba(216, 155, 240, 0.14);
+  --brand-line: rgba(216, 155, 240, 0.34);
+  --accent: #FDD700;
+  --accent-2: #EFC200;
+  --accent-ink: #1A1300;
+  --ok: #34D399;
+  --warn: #FBBF24;
+  --bad: #FB7185;
+  --radius: 16px;
+  --font: 'Cairo', 'Plus Jakarta Sans', system-ui, sans-serif;
+  --display: 'Baloo Bhaijaan 2', 'Cairo', system-ui, sans-serif;
+  --shadow: 0 22px 54px -24px rgba(0, 0, 0, 0.85);
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; min-height: 100%; font-family: var(--font); background: var(--bg); color: var(--text); -webkit-font-smoothing: antialiased; }
+button, input, select, textarea { font-family: inherit; }
+a { color: inherit; text-decoration: none; }
+
+/* Login Screen */
+.login-wrap {
+  min-height: 100vh; display: grid; place-items: center; padding: 20px;
+  background: radial-gradient(700px 420px at 80% 10%, rgba(122,52,148,.28), transparent 64%),
+              radial-gradient(600px 360px at 15% 90%, rgba(253,215,0,.10), transparent 62%), var(--bg);
+}
+.login-card {
+  width: min(440px, 100%); background: var(--surface); border: 1px solid var(--line-strong);
+  border-radius: 24px; padding: 32px 28px; box-shadow: var(--shadow);
+}
+.login-logo { height: 46px; width: auto; display: block; margin: 0 auto 14px; }
+.login-card h1 { font-family: var(--display); font-size: 24px; margin: 0 0 6px; text-align: center; }
+.login-card p.sub { color: var(--muted); font-size: 13.5px; text-align: center; margin: 0 0 22px; }
+
+/* App Shell */
+.shell { display: grid; grid-template-columns: 268px 1fr; min-height: 100vh; }
+aside.side {
+  background: var(--bg-2); border-inline-end: 1px solid var(--line);
+  padding: 20px 14px; display: flex; flex-direction: column; gap: 6px;
+  position: sticky; top: 0; height: 100vh; overflow-y: auto;
+}
+.side-brand { display: flex; align-items: center; gap: 10px; padding: 4px 10px 16px; border-bottom: 1px solid var(--line); margin-bottom: 8px; }
+.side-brand img { height: 34px; width: auto; }
+.side-badge { font-size: 10.5px; font-weight: 800; padding: 3px 8px; border-radius: 999px; background: rgba(253,215,0,.14); color: var(--accent); border: 1px solid rgba(253,215,0,.3); }
+.nav-group { font-size: 11px; color: var(--dim); font-weight: 800; padding: 10px 12px 4px; letter-spacing: .04em; }
+.side nav { display: grid; gap: 3px; }
+.side nav button {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  width: 100%; border: 0; background: transparent; color: var(--muted);
+  padding: 10px 12px; border-radius: 12px; font-size: 13.5px; font-weight: 700;
+  cursor: pointer; text-align: start; transition: .16s;
+}
+.side nav button:hover { background: var(--brand-soft); color: var(--text); }
+.side nav button.active {
+  background: linear-gradient(155deg, var(--brand-deep), #532068);
+  color: #fff; box-shadow: 0 10px 22px -12px rgba(155,77,202,.7);
+}
+.cnt { font-size: 11px; font-weight: 800; padding: 2px 7px; border-radius: 999px; background: rgba(255,255,255,.10); color: var(--text); }
+.side-foot { margin-top: auto; padding-top: 14px; border-top: 1px solid var(--line); font-size: 12px; color: var(--dim); display: grid; gap: 8px; }
+
+main.work { padding: 24px 28px 64px; min-width: 0; }
+.topbar {
+  display: flex; justify-content: space-between; align-items: center; gap: 14px; flex-wrap: wrap;
+  margin-bottom: 22px; padding-bottom: 16px; border-bottom: 1px solid var(--line);
+}
+.topbar h1 { font-family: var(--display); font-size: clamp(22px, 2.6vw, 29px); margin: 0; line-height: 1.2; }
+.topbar .meta { font-size: 12.5px; color: var(--muted); }
+.top-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+
+/* Buttons & Inputs */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+  padding: 9px 16px; border-radius: 11px; border: 1px solid transparent;
+  font-size: 13px; font-weight: 700; cursor: pointer; white-space: nowrap; transition: .16s;
+}
+.btn-primary { background: linear-gradient(155deg, #FFE138, var(--accent-2)); color: var(--accent-ink); }
+.btn-primary:hover { filter: brightness(1.06); transform: translateY(-1px); }
+.btn-soft { background: var(--brand-soft); color: var(--brand); border-color: var(--brand-line); }
+.btn-soft:hover { background: rgba(216,155,240,.22); }
+.btn-ghost { background: rgba(255,255,255,.04); color: var(--text); border-color: var(--line-strong); }
+.btn-ghost:hover { border-color: var(--brand-line); color: var(--brand); }
+.btn-danger { background: rgba(251,113,133,.12); color: var(--bad); border-color: rgba(251,113,133,.32); }
+.btn-sm { padding: 6px 11px; font-size: 12px; border-radius: 9px; }
+
+input, select, textarea {
+  width: 100%; padding: 10px 12px; border-radius: 11px;
+  border: 1px solid var(--line-strong); background: var(--bg-2); color: var(--text);
+  font-size: 13.5px; outline: none;
+}
+input:focus, select:focus, textarea:focus { border-color: var(--brand); box-shadow: 0 0 0 3px var(--brand-soft); }
+label { display: block; font-size: 12px; font-weight: 700; color: var(--muted); margin-bottom: 5px; }
+.field { margin-bottom: 12px; }
+.f-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+/* KPIs & Panels */
+.kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(195px, 1fr)); gap: 14px; margin-bottom: 20px; }
+.kpi {
+  background: linear-gradient(165deg, var(--surface-2), var(--surface));
+  border: 1px solid var(--line); border-radius: 18px; padding: 18px 20px;
+}
+.kpi .lbl { font-size: 12px; color: var(--muted); font-weight: 700; }
+.kpi .val { font-family: var(--display); font-size: 28px; font-weight: 800; margin: 4px 0 2px; font-variant-numeric: tabular-nums; }
+.kpi.gold .val { color: var(--accent); }
+.kpi .sub { font-size: 11.5px; color: var(--brand); font-weight: 700; }
+
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 20px; margin-bottom: 18px; }
+.panel-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
+.panel-head h2 { margin: 0; font-family: var(--display); font-size: 18px; }
+.search-in { max-width: 260px; }
+
+.table-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 13px; min-width: 640px; }
+th, td { padding: 11px 12px; text-align: start; border-bottom: 1px solid var(--line); vertical-align: middle; }
+th { font-size: 11.5px; color: var(--muted); font-weight: 800; background: rgba(255,255,255,.025); }
+tr:last-child td { border-bottom: 0; }
+.pill { display: inline-flex; padding: 3px 10px; border-radius: 999px; font-size: 11.5px; font-weight: 800; border: 1px solid transparent; }
+.pill.ok { background: rgba(52,211,153,.13); color: var(--ok); border-color: rgba(52,211,153,.3); }
+.pill.warn { background: rgba(251,191,36,.13); color: var(--warn); border-color: rgba(251,191,36,.3); }
+.pill.bad { background: rgba(251,113,133,.13); color: var(--bad); border-color: rgba(251,113,133,.3); }
+.pill.brand { background: var(--brand-soft); color: var(--brand); border-color: var(--brand-line); }
+
+.mode-banner {
+  padding: 9px 14px; border-radius: 12px; margin-bottom: 16px; font-size: 12.5px;
+  background: rgba(253,215,0,.09); border: 1px solid rgba(253,215,0,.3); color: #FCEBA0;
+  display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;
+}
+.sql-box {
+  direction: ltr; text-align: left; font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 12px; line-height: 1.55; background: #0B0610; border: 1px solid var(--line-strong);
+  border-radius: 12px; padding: 14px; overflow: auto; max-height: 360px; color: #E2D5EA; white-space: pre;
+}
+
+/* Modal */
+.modal-bg { position: fixed; inset: 0; background: rgba(8,4,12,.75); backdrop-filter: blur(8px); z-index: 120; display: grid; place-items: center; padding: 18px; }
+.modal-bg[hidden] { display: none; }
+.modal { width: min(560px, 100%); max-height: 90vh; overflow-y: auto; background: var(--surface); border: 1px solid var(--brand-line); border-radius: 22px; padding: 24px; box-shadow: var(--shadow); }
+.modal h3 { margin: 0 0 14px; font-family: var(--display); font-size: 20px; }
+
+.toast {
+  position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%) translateY(14px);
+  background: #1C1024; border: 1px solid var(--brand-line); color: #fff;
+  padding: 10px 20px; border-radius: 999px; font-size: 13px; font-weight: 700;
+  box-shadow: var(--shadow); opacity: 0; pointer-events: none; z-index: 160; transition: .2s;
+}
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+@media (max-width: 900px) {
+  .shell { grid-template-columns: 1fr; }
+  aside.side { position: static; height: auto; flex-direction: row; flex-wrap: nowrap; overflow-x: auto; padding: 12px; gap: 6px; border-inline-end: 0; border-bottom: 1px solid var(--line); }
+  .side-brand, .nav-group, .side-foot { display: none; }
+  .side nav { display: flex; gap: 6px; }
+  .side nav button { white-space: nowrap; padding: 8px 12px; }
+  main.work { padding: 18px 14px 50px; }
+  .f-row { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div class="modal-bg" id="modalBg" hidden><div class="modal" id="modalBox"></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+  "use strict";
+
+  /* Same Supabase Project as main website — NO hardcoded personal email! */
+  const SB = {
+    url: "https://kkaqclszrwiawcevqhxo.supabase.co",
+    key: "sb_publishable_PKwroITUBlqqGPPict7Ckg_-v2A5pLL"
+  };
+
+  const STORE_KEY = "sprinto_admin_data_v1";
+  const AUTH_KEY = "sprinto_admin_auth_v1";
+
+  const SQL_SCHEMA = `-- Sprinto Co-working Space — Supabase Tables (A to Z)
+create table if not exists public.members (
+  id uuid primary key default gen_random_uuid(),
+  code text unique not null,
+  full_name text not null,
+  phone text,
+  email text,
+  role text,
+  package_name text default 'باقة المحترفين — 60 ساعة',
+  total_hours numeric default 60,
+  remaining_hours numeric default 60,
+  points integer default 0,
+  referral_code text,
+  status text default 'active',
+  created_at timestamptz default now()
+);
+
+create table if not exists public.visits (
+  id uuid primary key default gen_random_uuid(),
+  member_id uuid references public.members(id) on delete cascade,
+  visit_date date not null default current_date,
+  check_in text,
+  check_out text,
+  hours numeric not null default 1,
+  zone text,
+  billing text default 'package',
+  created_at timestamptz default now()
+);
+
+create table if not exists public.bookings (
+  id uuid primary key default gen_random_uuid(),
+  room_name text not null,
+  booking_date date not null,
+  time_slots text[] not null,
+  people integer default 1,
+  customer_name text not null,
+  customer_phone text not null,
+  total_price numeric default 0,
+  status text default 'pending',
+  created_at timestamptz default now()
+);
+
+create table if not exists public.buffet_items (
+  id uuid primary key default gen_random_uuid(),
+  name text not null,
+  category text not null,
+  price numeric not null,
+  available boolean default true
+);
+
+create table if not exists public.buffet_orders (
+  id uuid primary key default gen_random_uuid(),
+  customer_name text,
+  zone text not null,
+  desk_number text,
+  items_json jsonb not null,
+  total_price numeric not null,
+  payment_method text default 'كاش',
+  status text default 'new',
+  created_at timestamptz default now()
+);
+
+create table if not exists public.payments (
+  id uuid primary key default gen_random_uuid(),
+  member_name text not null,
+  amount numeric not null,
+  method text default 'إنستا باي',
+  category text default 'باكدج',
+  paid_at date default current_date,
+  notes text
+);
+
+create table if not exists public.live_status (
+  id integer primary key default 1,
+  label text default 'هادي دلوقتي',
+  seats_left integer default 18,
+  rooms_json jsonb default '[]'::jsonb,
+  updated_at timestamptz default now()
+);
+
+create table if not exists public.partners (
+  id uuid primary key default gen_random_uuid(),
+  name text not null,
+  subtitle text,
+  logo_url text,
+  website_url text,
+  sort integer default 0,
+  visible boolean default true
+);`;
+
+  const DEFAULT_DATA = {
+    live: {
+      label: "هادي دلوقتي",
+      seatsLeft: 18,
+      rooms: [
+        { name: "المساحة المشتركة", status: "18 مقعد متاح", ok: true },
+        { name: "قاعة الاجتماعات", status: "متاحة من 1 م", ok: true },
+        { name: "قاعة المحاضرات", status: "محجوزة حتى 3 م", ok: false },
+        { name: "المكتب الخاص", status: "مكتب واحد متاح", ok: true }
+      ]
+    },
+    members: [
+      { id:"m1", code:"SPR-2027-0201", name:"يوسف مدحت", phone:"01500522825", role:"مؤسس ومطور ويب", pkg:"باقة المحترفين — 60 ساعة", total:60, rem:18.5, points:420, status:"active" },
+      { id:"m2", code:"SPR-2027-0148", name:"أحمد محمود", phone:"01272955838", role:"مطور واجهات أمامية", pkg:"باقة الطلاب — 30 ساعة", total:30, rem:12, points:210, status:"active" },
+      { id:"m3", code:"SPR-2027-0182", name:"سارة علي", phone:"01011223344", role:"مصممة UI/UX", pkg:"مكتب خاص — شهري", total:160, rem:94, points:680, status:"active" }
+    ],
+    bookings: [
+      { id:"b1", room:"قاعة الاجتماعات", date:"2027-01-02", slots:"11 ص، 12 م", people:6, name:"شركة Nova Tech", phone:"01099887766", total:240, status:"confirmed" },
+      { id:"b2", room:"قاعة المحاضرات", date:"2027-01-02", slots:"2 م، 3 م", people:24, name:"Kemet Academy", phone:"01122334455", total:500, status:"pending" },
+      { id:"b3", room:"مكتب خاص", date:"2027-01-03", slots:"10 ص، 11 ص", people:2, name:"يوسف مدحت", phone:"01500522825", total:180, status:"confirmed" }
+    ],
+    buffetOrders: [
+      { id:"o1", zone:"المساحة المشتركة", desk:"7", items:"قهوة تركي × 1، مياه × 1", total:35, pay:"كاش", status:"new" },
+      { id:"o2", zone:"قاعة الاجتماعات", desk:"—", items:"كافيه لاتيه × 3، كرواسون × 2", total:205, pay:"على فاتورة اليوم", status:"preparing" }
+    ],
+    buffetMenu: [
+      { id:"bm1", name:"قهوة تركي", cat:"مشروبات ساخنة", price:25, available:true },
+      { id:"bm2", name:"إسبريسو دبل", cat:"مشروبات ساخنة", price:40, available:true },
+      { id:"bm3", name:"كافيه لاتيه", cat:"مشروبات ساخنة", price:45, available:true },
+      { id:"bm4", name:"آيس لاتيه", cat:"مشروبات باردة", price:50, available:true },
+      { id:"bm5", name:"ساندوتش كلوب", cat:"سناكس", price:55, available:true }
+    ],
+    packages: [
+      { id:"p1", name:"تذكرة اليوم", price:35, unit:"يوم", hours:14, status:"active" },
+      { id:"p2", name:"باقة الطلاب — 30 ساعة", price:450, unit:"شهر", hours:30, status:"active" },
+      { id:"p3", name:"باقة المحترفين — 60 ساعة", price:750, unit:"شهر", hours:60, status:"active" },
+      { id:"p4", name:"مكتب خاص (شهري)", price:1000, unit:"شهر", hours:0, status:"active" },
+      { id:"p5", name:"مكتب خاص (عرض 3 شهور)", price:800, unit:"شهر", hours:0, status:"active" }
+    ],
+    halls: [
+      { id:"h1", name:"المساحة المشتركة", cap:30, price:35, visible:true },
+      { id:"h2", name:"قاعة الاجتماعات", cap:10, price:120, visible:true },
+      { id:"h3", name:"قاعة المحاضرات", cap:30, price:250, visible:true },
+      { id:"h4", name:"المكتب الخاص", cap:3, price:90, visible:true },
+      { id:"h5", name:"الجلسة العربية", cap:8, price:100, visible:true }
+    ],
+    courses: [
+      { id:"c1", name:"الروبوتكس للمبتدئين", instructor:"م. أحمد طارق", price:600, visible:true },
+      { id:"c2", name:"التسويق الرقمي", instructor:"أ. ندى حسن", price:550, visible:true },
+      { id:"c3", name:"تصميم الجرافيك", instructor:"أ. عمر فتحي", price:700, visible:true }
+    ],
+    events: [
+      { id:"e1", name:"ليلة رواد الأعمال في العجمي", date:"2027-01-10", seats:40, visible:true },
+      { id:"e2", name:"ورشة العمل الحر وبناء البورتفوليو", date:"2027-01-17", seats:25, visible:true }
+    ],
+    partners: [
+      { id:"pt1", name:"Nova Tech", sub:"Tech", visible:true },
+      { id:"pt2", name:"Kemet Academy", sub:"Academy", visible:true },
+      { id:"pt3", name:"Mosa Design", sub:"Design", visible:true },
+      { id:"pt4", name:"Qahwa Roast", sub:"Roast", visible:true },
+      { id:"pt5", name:"Alex Hub", sub:"Hub", visible:true },
+      { id:"pt6", name:"CodeX Labs", sub:"Labs", visible:true }
+    ],
+    reviews: [
+      { id:"r1", author:"كريم حسن", rating:5, text:"أهدى مكان للشغل والمذاكرة في العجمي والنت سريع جداً.", approved:true },
+      { id:"r2", author:"منى سامي", rating:5, text:"القاعة مجهزة كويس وتعامل الفريق محترم جداً.", approved:false }
+    ],
+    payments: [
+      { id:"py1", member:"يوسف مدحت", amount:750, method:"إنستا باي", cat:"باكدج 60 ساعة", date:"2027-01-01" },
+      { id:"py2", member:"Nova Tech", amount:240, method:"فودافون كاش", cat:"قاعة الاجتماعات", date:"2027-01-02" },
+      { id:"py3", member:"سارة علي", amount:1000, method:"كاش", cat:"مكتب خاص", date:"2027-01-02" }
+    ],
+    settings: {
+      phone: "01272955838",
+      landline: "03 43 89 792",
+      hours: "8 الصبح – 10 بالليل، كل يوم",
+      address: "عمارة البيت الأبيض، الدور الثاني، بجوار مدرسة الأورمان، أبو يوسف، العجمي، الإسكندرية",
+      linkedin: "https://www.linkedin.com/company/sprinto-coworking-space",
+      referralReward: "ساعة مجانية أو مشروب من البوفيه"
+    }
+  };
+
+  function loadData(){
+    try { return JSON.parse(localStorage.getItem(STORE_KEY)) || structuredClone(DEFAULT_DATA); }
+    catch { return structuredClone(DEFAULT_DATA); }
+  }
+  function saveData(){ localStorage.setItem(STORE_KEY, JSON.stringify(data)); }
+  let data = loadData();
+  let session = null;
+  try { session = JSON.parse(localStorage.getItem(AUTH_KEY) || "null"); } catch {}
+  let tab = "overview";
+  let q = "";
+
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  function toast(msg){
+    const t = $("toast"); t.textContent = msg; t.classList.add("show");
+    clearTimeout(t._tm); t._tm = setTimeout(() => t.classList.remove("show"), 2400);
+  }
+  function openModal(html){ $("modalBox").innerHTML = html; $("modalBg").hidden = false; }
+  function closeModal(){ $("modalBg").hidden = true; }
+  $("modalBg").addEventListener("click", e => { if (e.target === $("modalBg")) closeModal(); });
+
+  /* Supabase Auth helper */
+  async function sbLogin(email, password){
+    const r = await fetch(SB.url + "/auth/v1/token?grant_type=password", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", apikey: SB.key },
+      body: JSON.stringify({ email, password })
+    });
+    const j = await r.json();
+    if (!r.ok) throw new Error(j.error_description || j.msg || "بيانات الدخول غير صحيحة");
+    return { mode: "supabase", email: j.user.email, token: j.access_token };
+  }
+
+  /* Login View */
+  function renderLogin(err=""){
+    $("app").innerHTML = `
+      <div class="login-wrap">
+        <div class="login-card">
+          <img class="login-logo" src="logo-mark.png" alt="Sprinto">
+          <h1>لوحة التحكم الشاملة</h1>
+          <p class="sub">إدارة Sprinto Co-working Space بالكامل من A إلى Z وربط مباشر بقاعدة بيانات Supabase.</p>
+          ${err ? `<div class="pill bad" style="display:flex;justify-content:center;margin-bottom:14px;padding:8px 12px">${esc(err)}</div>` : ""}
+          <form id="loginForm">
+            <div class="field"><label for="lgEmail">بريد المدير (Supabase Auth)</label><input id="lgEmail" type="email" dir="ltr" placeholder="admin@sprinto.space" required></div>
+            <div class="field"><label for="lgPass">كلمة المرور</label><input id="lgPass" type="password" dir="ltr" placeholder="••••••••" required></div>
+            <button class="btn btn-primary" type="submit" style="width:100%;margin-top:6px">دخول مباشر على Supabase</button>
+          </form>
+          <div style="text-align:center;margin:14px 0;color:var(--dim);font-size:12px">— أو —</div>
+          <button class="btn btn-soft" type="button" id="demoEnterBtn" style="width:100%">دخول الوضع التجريبي الكامل (كل الصلاحيات)</button>
+        </div>
+      </div>`;
+    $("loginForm").addEventListener("submit", async e => {
+      e.preventDefault();
+      try {
+        session = await sbLogin($("lgEmail").value.trim(), $("lgPass").value);
+        localStorage.setItem(AUTH_KEY, JSON.stringify(session));
+        toast("تم تسجيل الدخول عبر Supabase");
+        renderApp();
+      } catch (ex) { renderLogin(ex.message); }
+    });
+    $("demoEnterBtn").addEventListener("click", () => {
+      session = { mode: "demo", email: "مدير سبرينتو (وضع تجريبي)" };
+      localStorage.setItem(AUTH_KEY, JSON.stringify(session));
+      renderApp();
+      toast("تم فتح لوحة التحكم الكاملة في الوضع التجريبي");
+    });
+  }
+
+  const NAV = [
+    { group: "التشغيل اليومي", items: [
+      ["overview", "نظرة عامة", () => ""],
+      ["live", "الإشغال المباشر", () => data.live.seatsLeft + ""],
+      ["members", "الأعضاء والبروفايلات", () => data.members.length],
+      ["bookings", "حجوزات القاعات", () => data.bookings.filter(x=>x.status==="pending").length || data.bookings.length],
+      ["buffet", "طلبات ومنيو البوفيه", () => data.buffetOrders.filter(x=>x.status==="new").length || ""]
+    ]},
+    { group: "المحتوى والعروض", items: [
+      ["packages", "الباقات والأسعار", () => data.packages.length],
+      ["halls", "القاعات", () => data.halls.length],
+      ["courses", "الكورسات", () => data.courses.length],
+      ["events", "الفعاليات", () => data.events.length],
+      ["partners", "الشركاء", () => data.partners.length],
+      ["reviews", "آراء العملاء", () => data.reviews.filter(x=>!x.approved).length || ""]
+    ]},
+    { group: "الإدارة والربط", items: [
+      ["payments", "المالية والمدفوعات", () => data.payments.length],
+      ["settings", "إعدادات الموقع", () => ""],
+      ["sql", "قاعدة بيانات Supabase (SQL)", () => ""]
+    ]}
+  ];
+
+  function exportCSV(filename, headers, rows){
+    const csv = "\uFEFF" + [headers, ...rows].map(r => r.map(v => `"${String(v).replace(/"/g,'""')}"`).join(",")).join("\n");
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8;" }));
+    a.download = filename; a.click();
+    toast("تم تصدير " + filename);
+  }
+
+  function viewHTML(){
+    const revTotal = data.payments.reduce((s, p) => s + Number(p.amount||0), 0);
+    if (tab === "overview") return `
+      <div class="kpis">
+        <div class="kpi gold"><div class="lbl">إجمالي الإيرادات المسجلة</div><div class="val">${revTotal.toLocaleString()} ج.م</div><div class="sub">${data.payments.length} عملية دفع</div></div>
+        <div class="kpi"><div class="lbl">الأعضاء النشطون</div><div class="val">${data.members.length}</div><div class="sub">تحكم كامل بالباقات والساعات</div></div>
+        <div class="kpi"><div class="lbl">الحجوزات</div><div class="val">${data.bookings.length}</div><div class="sub">${data.bookings.filter(x=>x.status==="pending").length} بانتظار التأكيد</div></div>
+        <div class="kpi"><div class="lbl">الإشغال الآن</div><div class="val">${data.live.seatsLeft} مقعد</div><div class="sub">${esc(data.live.label)}</div></div>
+      </div>
+      <div class="panel">
+        <div class="panel-head"><h2>آخر حجوزات القاعات</h2><button class="btn btn-soft btn-sm" data-nav="bookings">إدارة الكل</button></div>
+        <div class="table-wrap"><table><thead><tr><th>القاعة</th><th>التاريخ</th><th>الساعات</th><th>العميل</th><th>الإجمالي</th><th>الحالة</th></tr></thead>
+        <tbody>${data.bookings.map(b=>`<tr><td><b>${esc(b.room)}</b></td><td>${esc(b.date)}</td><td>${esc(b.slots)}</td><td>${esc(b.name)}</td><td>${b.total} ج.م</td><td><span class="pill ${b.status==='confirmed'?'ok':'warn'}">${b.status==='confirmed'?'مؤكد':'بانتظار التأكيد'}</span></td></tr>`).join("")}</tbody></table></div>
+      </div>
+      <div class="panel">
+        <div class="panel-head"><h2>طلبات البوفيه الحالية</h2><button class="btn btn-soft btn-sm" data-nav="buffet">إدارة البوفيه</button></div>
+        <div class="table-wrap"><table><thead><tr><th>المكان</th><th>الأصناف</th><th>الإجمالي</th><th>الدفع</th><th>الحالة</th></tr></thead>
+        <tbody>${data.buffetOrders.map(o=>`<tr><td><b>${esc(o.zone)}</b> (مقعد ${esc(o.desk)})</td><td>${esc(o.items)}</td><td>${o.total} ج.م</td><td>${esc(o.pay)}</td><td><span class="pill ${o.status==='done'?'ok':o.status==='new'?'bad':'warn'}">${o.status==='done'?'تم التوصيل':o.status==='new'?'جديد':'جاري التجهيز'}</span></td></tr>`).join("")}</tbody></table></div>
+      </div>`;
+
+    if (tab === "live") return `
+      <div class="panel">
+        <div class="panel-head"><h2>التحكم في مؤشر الإشغال المباشر</h2></div>
+        <div class="f-row">
+          <div class="field"><label>الحالة العامة الظاهرة للزوار</label><select id="lvLabel"><option ${data.live.label==='هادي دلوقتي'?'selected':''}>هادي دلوقتي</option><option ${data.live.label==='إشغال متوسط'?'selected':''}>إشغال متوسط</option><option ${data.live.label==='مزدحم حالياً'?'selected':''}>مزدحم حالياً</option></select></div>
+          <div class="field"><label>عدد المقاعد المتاحة في المساحة المشتركة</label><input id="lvSeats" type="number" min="0" value="${data.live.seatsLeft}"></div>
+        </div>
+        <button class="btn btn-primary" id="saveLiveBtn" type="button">حفظ وتحديث حالة الإشغال</button>
+      </div>
+      <div class="panel">
+        <div class="panel-head"><h2>حالة كل قاعة</h2></div>
+        <div class="table-wrap"><table><thead><tr><th>القاعة</th><th>النص المعروض</th><th>الحالة</th><th>تغيير</th></tr></thead>
+        <tbody>${data.live.rooms.map((r,i)=>`<tr><td><b>${esc(r.name)}</b></td><td>${esc(r.status)}</td><td><span class="pill ${r.ok?'ok':'bad'}">${r.ok?'متاح':'مشغول'}</span></td><td><button class="btn btn-soft btn-sm" data-toggle-room="${i}">تبديل الحالة</button></td></tr>`).join("")}</tbody></table></div>
+      </div>`;
+
+    if (tab === "members") {
+      const list = data.members.filter(m => !q || (m.name + m.phone + m.code).includes(q));
+      return `<div class="panel">
+        <div class="panel-head"><h2>الأعضاء والبروفايلات (${list.length})</h2><div style="display:flex;gap:8px;flex-wrap:wrap"><input class="search-in" id="qInput" placeholder="بحث بالاسم أو الرقم..." value="${esc(q)}"><button class="btn btn-primary btn-sm" id="addMemberBtn">+ إضافة عضو</button><button class="btn btn-ghost btn-sm" id="expMembersBtn">تصدير CSV</button></div></div>
+        <div class="table-wrap"><table><thead><tr><th>الكود</th><th>الاسم</th><th>الموبايل</th><th>الباكدج</th><th>المتبقي / الكلي</th><th>النقاط</th><th>إجراءات</th></tr></thead>
+        <tbody>${list.map(m=>`<tr><td style="font-family:monospace;color:var(--accent)">${esc(m.code)}</td><td><b>${esc(m.name)}</b><br><small style="color:var(--muted)">${esc(m.role)}</small></td><td>${esc(m.phone)}</td><td>${esc(m.pkg)}</td><td><b>${m.rem}</b> / ${m.total} س</td><td>${m.points}</td><td style="display:flex;gap:6px"><button class="btn btn-soft btn-sm" data-deduct="${m.id}">خصم ساعة</button><button class="btn btn-danger btn-sm" data-del-member="${m.id}">حذف</button></td></tr>`).join("")}</tbody></table></div>
+      </div>`;
+    }
+
+    if (tab === "bookings") return `<div class="panel">
+      <div class="panel-head"><h2>حجوزات القاعات (${data.bookings.length})</h2><button class="btn btn-primary btn-sm" id="addBkBtn">+ حجز يدوي جديد</button></div>
+      <div class="table-wrap"><table><thead><tr><th>القاعة</th><th>التاريخ</th><th>الساعات</th><th>العميل</th><th>الموبايل</th><th>المبلغ</th><th>الحالة</th><th>إجراءات</th></tr></thead>
+      <tbody>${data.bookings.map(b=>`<tr><td><b>${esc(b.room)}</b></td><td>${esc(b.date)}</td><td>${esc(b.slots)}</td><td>${esc(b.name)}</td><td>${esc(b.phone)}</td><td>${b.total} ج.م</td><td><span class="pill ${b.status==='confirmed'?'ok':b.status==='cancelled'?'bad':'warn'}">${b.status==='confirmed'?'مؤكد':b.status==='cancelled'?'ملغي':'بانتظار'}</span></td><td style="display:flex;gap:6px"><button class="btn btn-soft btn-sm" data-bk-ok="${b.id}">تأكيد</button><button class="btn btn-danger btn-sm" data-bk-cancel="${b.id}">إلغاء</button></td></tr>`).join("")}</tbody></table></div>
+    </div>`;
+
+    if (tab === "buffet") return `
+      <div class="panel">
+        <div class="panel-head"><h2>الطلبات الواردة للمكاتب</h2></div>
+        <div class="table-wrap"><table><thead><tr><th>المكان</th><th>الأصناف</th><th>الإجمالي</th><th>الدفع</th><th>الحالة</th><th>تحديث</th></tr></thead>
+        <tbody>${data.buffetOrders.map(o=>`<tr><td><b>${esc(o.zone)}</b> (${esc(o.desk)})</td><td>${esc(o.items)}</td><td>${o.total} ج.م</td><td>${esc(o.pay)}</td><td><span class="pill ${o.status==='done'?'ok':o.status==='new'?'bad':'warn'}">${o.status==='done'?'تم التوصيل':o.status==='new'?'جديد':'جاري'}</span></td><td><button class="btn btn-soft btn-sm" data-order-next="${o.id}">تقدم الحالة</button></td></tr>`).join("")}</tbody></table></div>
+      </div>
+      <div class="panel">
+        <div class="panel-head"><h2>منيو البوفيه (${data.buffetMenu.length})</h2><button class="btn btn-primary btn-sm" id="addBuffetBtn">+ إضافة صنف</button></div>
+        <div class="table-wrap"><table><thead><tr><th>الصنف</th><th>القسم</th><th>السعر</th><th>التوفر</th><th>إجراء</th></tr></thead>
+        <tbody>${data.buffetMenu.map(i=>`<tr><td><b>${esc(i.name)}</b></td><td>${esc(i.cat)}</td><td>${i.price} ج.م</td><td><span class="pill ${i.available?'ok':'bad'}">${i.available?'متاح':'خلص'}</span></td><td><button class="btn btn-soft btn-sm" data-toggle-bm="${i.id}">تبديل</button></td></tr>`).join("")}</tbody></table></div>
+      </div>`;
+
+    if (tab === "packages") return `<div class="panel">
+      <div class="panel-head"><h2>الباقات والأسعار</h2><button class="btn btn-primary btn-sm" id="addPkgBtn">+ باقة جديدة</button></div>
+      <div class="table-wrap"><table><thead><tr><th>اسم الباقة</th><th>السعر</th><th>المدة</th><th>عدد الساعات</th><th>إجراء</th></tr></thead>
+      <tbody>${data.packages.map(p=>`<tr><td><b>${esc(p.name)}</b></td><td>${p.price} ج.م</td><td>${esc(p.unit)}</td><td>${p.hours||'مفتوح'}</td><td><button class="btn btn-danger btn-sm" data-del-pkg="${p.id}">حذف</button></td></tr>`).join("")}</tbody></table></div>
+    </div>`;
+
+    if (tab === "halls") return `<div class="panel">
+      <div class="panel-head"><h2>القاعات</h2></div>
+      <div class="table-wrap"><table><thead><tr><th>القاعة</th><th>السعة</th><th>السعر / ساعة</th><th>ظاهرة</th></tr></thead>
+      <tbody>${data.halls.map(h=>`<tr><td><b>${esc(h.name)}</b></td><td>${h.cap} فرد</td><td>${h.price} ج.م</td><td><span class="pill ok">نعم</span></td></tr>`).join("")}</tbody></table></div>
+    </div>`;
+
+    if (tab === "courses") return `<div class="panel">
+      <div class="panel-head"><h2>الكورسات (${data.courses.length})</h2><button class="btn btn-primary btn-sm" id="addCourseBtn">+ كورس جديد</button></div>
+      <div class="table-wrap"><table><thead><tr><th>اسم الكورس</th><th>المدرب</th><th>السعر</th><th>حذف</th></tr></thead>
+      <tbody>${data.courses.map(c=>`<tr><td><b>${esc(c.name)}</b></td><td>${esc(c.instructor)}</td><td>${c.price} ج.م</td><td><button class="btn btn-danger btn-sm" data-del-course="${c.id}">حذف</button></td></tr>`).join("")}</tbody></table></div>
+    </div>`;
+
+    if (tab === "events") return `<div class="panel">
+      <div class="panel-head"><h2>الفعاليات (${data.events.length})</h2><button class="btn btn-primary btn-sm" id="addEventBtn">+ فعالية جديدة</button></div>
+      <div class="table-wrap"><table><thead><tr><th>الفعالية</th><th>التاريخ</th><th>المقاعد</th><th>حذف</th></tr></thead>
+      <tbody>${data.events.map(e=>`<tr><td><b>${esc(e.name)}</b></td><td>${esc(e.date)}</td><td>${e.seats}</td><td><button class="btn btn-danger btn-sm" data-del-event="${e.id}">حذف</button></td></tr>`).join("")}</tbody></table></div>
+    </div>`;
+
+    if (tab === "partners") return `<div class="panel">
+      <div class="panel-head"><h2>شركاء النجاح (دائرة الرئيسية)</h2><button class="btn btn-primary btn-sm" id="addPartnerBtn">+ إضافة شريك</button></div>
+      <div class="table-wrap"><table><thead><tr><th>الاسم</th><th>الوصف المختصر</th><th>إجراء</th></tr></thead>
+      <tbody>${data.partners.map(p=>`<tr><td><b>${esc(p.name)}</b></td><td>${esc(p.sub)}</td><td><button class="btn btn-danger btn-sm" data-del-partner="${p.id}">حذف</button></td></tr>`).join("")}</tbody></table></div>
+    </div>`;
+
+    if (tab === "reviews") return `<div class="panel">
+      <div class="panel-head"><h2>مراجعة آراء العملاء</h2></div>
+      <div class="table-wrap"><table><thead><tr><th>العميل</th><th>التقييم</th><th>الرأي</th><th>الحالة</th><th>إجراء</th></tr></thead>
+      <tbody>${data.reviews.map(r=>`<tr><td><b>${esc(r.author)}</b></td><td style="color:var(--accent)">${"★".repeat(r.rating)}</td><td>${esc(r.text)}</td><td><span class="pill ${r.approved?'ok':'warn'}">${r.approved?'منشور':'معلق'}</span></td><td style="display:flex;gap:6px"><button class="btn btn-soft btn-sm" data-toggle-rev="${r.id}">${r.approved?'إخفاء':'نشر'}</button><button class="btn btn-danger btn-sm" data-del-rev="${r.id}">حذف</button></td></tr>`).join("")}</tbody></table></div>
+    </div>`;
+
+    if (tab === "payments") return `<div class="panel">
+      <div class="panel-head"><h2>المالية والمدفوعات (${revTotal.toLocaleString()} ج.م)</h2><div style="display:flex;gap:8px"><button class="btn btn-primary btn-sm" id="addPayBtn">+ تسجيل دفعة</button><button class="btn btn-ghost btn-sm" id="expPayBtn">تصدير CSV</button></div></div>
+      <div class="table-wrap"><table><thead><tr><th>العميل</th><th>المبلغ</th><th>طريقة الدفع</th><th>البند</th><th>التاريخ</th></tr></thead>
+      <tbody>${data.payments.map(p=>`<tr><td><b>${esc(p.member)}</b></td><td style="color:var(--accent);font-weight:800">${p.amount} ج.م</td><td><span class="pill brand">${esc(p.method)}</span></td><td>${esc(p.cat)}</td><td>${esc(p.date)}</td></tr>`).join("")}</tbody></table></div>
+    </div>`;
+
+    if (tab === "settings") return `<div class="panel">
+      <div class="panel-head"><h2>إعدادات الموقع الأساسية</h2></div>
+      <form id="settingsForm">
+        <div class="f-row">
+          <div class="field"><label>رقم الهاتف / واتساب</label><input id="stPhone" dir="ltr" value="${esc(data.settings.phone)}"></div>
+          <div class="field"><label>الخط الأرضي</label><input id="stLand" dir="ltr" value="${esc(data.settings.landline)}"></div>
+        </div>
+        <div class="field"><label>مواعيد العمل</label><input id="stHours" value="${esc(data.settings.hours)}"></div>
+        <div class="field"><label>العنوان التفصيلي</label><input id="stAddr" value="${esc(data.settings.address)}"></div>
+        <div class="f-row">
+          <div class="field"><label>رابط LinkedIn</label><input id="stLi" dir="ltr" value="${esc(data.settings.linkedin)}"></div>
+          <div class="field"><label>مكافأة دعوة الصديق</label><input id="stRef" value="${esc(data.settings.referralReward)}"></div>
+        </div>
+        <button class="btn btn-primary" type="submit">حفظ الإعدادات</button>
+      </form>
+    </div>`;
+
+    if (tab === "sql") return `<div class="panel">
+      <div class="panel-head"><h2>كود إنشاء جداول قاعدة البيانات على Supabase</h2><button class="btn btn-primary btn-sm" id="copySqlBtn" type="button">نسخ كود SQL</button></div>
+      <p style="color:var(--muted);font-size:13px;margin:0 0 12px">افتح SQL Editor في مشروعك على Supabase (` + SB.url + `) والصق الكود ده لتأسيس كل الجداول من A إلى Z.</p>
+      <div class="sql-box">${esc(SQL_SCHEMA)}</div>
+    </div>`;
+    return "";
+  }
+
+  function renderApp(){
+    const navHtml = NAV.map(g => `<div class="nav-group">${g.group}</div><nav>` +
+      g.items.map(([id, label, cnt]) => {
+        const c = cnt();
+        return `<button type="button" class="${tab===id?'active':''}" data-nav="${id}"><span>${label}</span>${c !== "" ? `<span class="cnt">${c}</span>` : ""}</button>`;
+      }).join("") + `</nav>`).join("");
+
+    $("app").innerHTML = `
+      <div class="shell">
+        <aside class="side">
+          <div class="side-brand"><img src="logo-mark.png" alt="Sprinto"><span class="side-badge">ADMIN</span></div>
+          ${navHtml}
+          <div class="side-foot">
+            <a class="btn btn-ghost btn-sm" href="../sprinto-coworking/index.html" target="_blank">معاينة الموقع العام</a>
+            <button class="btn btn-danger btn-sm" id="logoutBtn" type="button">تسجيل الخروج</button>
+          </div>
+        </aside>
+        <main class="work">
+          <div class="topbar">
+            <div><h1>${NAV.flatMap(g=>g.items).find(i=>i[0]===tab)[1]}</h1><div class="meta">متصل بـ ${esc(session.email)} · مشروع Supabase: kkaqclszrwiawcevqhxo</div></div>
+            <div class="top-actions">
+              <span class="pill ${session.mode==='supabase'?'ok':'warn'}">${session.mode==='supabase'?'متصل Supabase':'وضع تجريبي محلي'}</span>
+              <button class="btn btn-ghost btn-sm" id="resetAdminBtn" type="button">إعادة البيانات الافتراضية</button>
+            </div>
+          </div>
+          ${session.mode === 'demo' ? `<div class="mode-banner"><span>أنت الآن في <b>الوضع التجريبي الكامل</b> — كل التعديلات بتتحفظ فوراً في المتصفح وتقدر تنسخ كود SQL من القائمة لربط الجداول الحقيقية على Supabase.</span></div>` : ""}
+          ${viewHTML()}
+        </main>
+      </div>`;
+
+    // Bind nav & common actions
+    document.querySelectorAll("[data-nav]").forEach(b => b.addEventListener("click", () => { tab = b.dataset.nav; q = ""; renderApp(); }));
+    $("logoutBtn").addEventListener("click", () => { localStorage.removeItem(AUTH_KEY); session = null; renderLogin(); });
+    $("resetAdminBtn").addEventListener("click", () => { localStorage.removeItem(STORE_KEY); data = structuredClone(DEFAULT_DATA); renderApp(); toast("تمت إعادة البيانات الافتراضية"); });
+
+    // Tab-specific bindings
+    const qIn = $("qInput"); if (qIn) qIn.addEventListener("input", e => { q = e.target.value; renderApp(); $("qInput").focus(); });
+
+    if ($("saveLiveBtn")) $("saveLiveBtn").addEventListener("click", () => {
+      data.live.label = $("lvLabel").value; data.live.seatsLeft = Number($("lvSeats").value || 0);
+      saveData(); toast("تم تحديث حالة الإشغال المباشر"); renderApp();
+    });
+    document.querySelectorAll("[data-toggle-room]").forEach(b => b.addEventListener("click", () => {
+      const r = data.live.rooms[Number(b.dataset.toggleRoom)]; r.ok = !r.ok; r.status = r.ok ? "متاح الآن" : "مشغول حالياً";
+      saveData(); renderApp(); toast("تم تحديث حالة " + r.name);
+    }));
+
+    document.querySelectorAll("[data-deduct]").forEach(b => b.addEventListener("click", () => {
+      const m = data.members.find(x => x.id === b.dataset.deduct);
+      if (m && m.rem > 0) { m.rem = Math.max(0, +(m.rem - 1).toFixed(1)); saveData(); renderApp(); toast("تم خصم ساعة من " + m.name); }
+    }));
+    document.querySelectorAll("[data-del-member]").forEach(b => b.addEventListener("click", () => {
+      data.members = data.members.filter(x => x.id !== b.dataset.delMember); saveData(); renderApp(); toast("تم حذف العضو");
+    }));
+    if ($("addMemberBtn")) $("addMemberBtn").addEventListener("click", () => {
+      openModal(`<h3>إضافة عضو جديد</h3><form id="mForm"><div class="f-row"><div class="field"><label>الاسم</label><input id="mmName" required></div><div class="field"><label>الموبايل</label><input id="mmPhone" dir="ltr" required></div></div><div class="f-row"><div class="field"><label>الوظيفة / المجال</label><input id="mmRole"></div><div class="field"><label>الباكدج</label><input id="mmPkg" value="باقة المحترفين — 60 ساعة"></div></div><div class="field"><label>عدد الساعات</label><input id="mmHrs" type="number" value="60"></div><button class="btn btn-primary" type="submit">حفظ العضو</button></form>`);
+      $("mForm").addEventListener("submit", e => {
+        e.preventDefault();
+        data.members.unshift({ id:"m"+Date.now(), code:"SPR-2027-"+Math.floor(1000+Math.random()*8999), name:$("mmName").value, phone:$("mmPhone").value, role:$("mmRole").value||"عضو سبرينتو", pkg:$("mmPkg").value, total:+$("mmHrs").value, rem:+$("mmHrs").value, points:50, status:"active" });
+        saveData(); closeModal(); renderApp(); toast("تمت إضافة العضو");
+      });
+    });
+    if ($("expMembersBtn")) $("expMembersBtn").addEventListener("click", () => exportCSV("sprinto-members.csv", ["Code","Name","Phone","Package","Remaining","Total","Points"], data.members.map(m=>[m.code,m.name,m.phone,m.pkg,m.rem,m.total,m.points])));
+
+    document.querySelectorAll("[data-bk-ok]").forEach(b => b.addEventListener("click", () => { const x=data.bookings.find(i=>i.id===b.dataset.bkOk); if(x){x.status="confirmed";saveData();renderApp();toast("تم تأكيد الحجز");} }));
+    document.querySelectorAll("[data-bk-cancel]").forEach(b => b.addEventListener("click", () => { const x=data.bookings.find(i=>i.id===b.dataset.bkCancel); if(x){x.status="cancelled";saveData();renderApp();toast("تم إلغاء الحجز");} }));
+    if ($("addBkBtn")) $("addBkBtn").addEventListener("click", () => {
+      openModal(`<h3>إضافة حجز يدوي</h3><form id="bForm"><div class="f-row"><div class="field"><label>القاعة</label><select id="bbRoom"><option>قاعة الاجتماعات</option><option>قاعة المحاضرات</option><option>مكتب خاص</option><option>الجلسة العربية</option></select></div><div class="field"><label>التاريخ</label><input id="bbDate" type="date" value="${new Date().toISOString().slice(0,10)}"></div></div><div class="f-row"><div class="field"><label>العميل</label><input id="bbName" required></div><div class="field"><label>الموبايل</label><input id="bbPhone" dir="ltr" required></div></div><div class="f-row"><div class="field"><label>الساعات</label><input id="bbSlots" placeholder="4 م، 5 م" required></div><div class="field"><label>الإجمالي (ج.م)</label><input id="bbTot" type="number" value="240"></div></div><button class="btn btn-primary" type="submit">حفظ الحجز</button></form>`);
+      $("bForm").addEventListener("submit", e => { e.preventDefault(); data.bookings.unshift({ id:"b"+Date.now(), room:$("bbRoom").value, date:$("bbDate").value, slots:$("bbSlots").value, people:1, name:$("bbName").value, phone:$("bbPhone").value, total:+$("bbTot").value, status:"confirmed" }); saveData(); closeModal(); renderApp(); toast("تم إضافة الحجز"); });
+    });
+
+    document.querySelectorAll("[data-order-next]").forEach(b => b.addEventListener("click", () => { const o=data.buffetOrders.find(x=>x.id===b.dataset.orderNext); if(o){ o.status = o.status==="new"?"preparing":"done"; saveData(); renderApp(); toast("تم تحديث حالة الطلب"); } }));
+    document.querySelectorAll("[data-toggle-bm]").forEach(b => b.addEventListener("click", () => { const i=data.buffetMenu.find(x=>x.id===b.dataset.toggleBm); if(i){i.available=!i.available;saveData();renderApp();} }));
+    if ($("addBuffetBtn")) $("addBuffetBtn").addEventListener("click", () => {
+      openModal(`<h3>إضافة صنف للبوفيه</h3><form id="bfForm"><div class="field"><label>اسم الصنف</label><input id="bfN" required></div><div class="f-row"><div class="field"><label>القسم</label><select id="bfC"><option>مشروبات ساخنة</option><option>مشروبات باردة</option><option>سناكس</option></select></div><div class="field"><label>السعر (ج.م)</label><input id="bfP" type="number" required></div></div><button class="btn btn-primary" type="submit">حفظ</button></form>`);
+      $("bfForm").addEventListener("submit", e => { e.preventDefault(); data.buffetMenu.push({id:"bm"+Date.now(),name:$("bfN").value,cat:$("bfC").value,price:+$("bfP").value,available:true}); saveData(); closeModal(); renderApp(); toast("تمت الإضافة للمنيو"); });
+    });
+
+    document.querySelectorAll("[data-del-pkg]").forEach(b => b.addEventListener("click", () => { data.packages=data.packages.filter(x=>x.id!==b.dataset.delPkg); saveData(); renderApp(); }));
+    if ($("addPkgBtn")) $("addPkgBtn").addEventListener("click", () => { openModal(`<h3>إضافة باقة</h3><form id="pkF"><div class="field"><label>اسم الباقة</label><input id="pkN" required></div><div class="f-row"><div class="field"><label>السعر</label><input id="pkP" type="number" required></div><div class="field"><label>عدد الساعات</label><input id="pkH" type="number" value="40"></div></div><button class="btn btn-primary" type="submit">حفظ</button></form>`); $("pkF").addEventListener("submit", e=>{e.preventDefault();data.packages.push({id:"p"+Date.now(),name:$("pkN").value,price:+$("pkP").value,unit:"شهر",hours:+$("pkH").value,status:"active"});saveData();closeModal();renderApp();}); });
+
+    document.querySelectorAll("[data-del-course]").forEach(b => b.addEventListener("click", () => { data.courses=data.courses.filter(x=>x.id!==b.dataset.delCourse); saveData(); renderApp(); }));
+    if ($("addCourseBtn")) $("addCourseBtn").addEventListener("click", () => { openModal(`<h3>إضافة كورس</h3><form id="cF"><div class="field"><label>اسم الكورس</label><input id="cN" required></div><div class="f-row"><div class="field"><label>المدرب</label><input id="cI" required></div><div class="field"><label>السعر</label><input id="cP" type="number" required></div></div><button class="btn btn-primary" type="submit">حفظ</button></form>`); $("cF").addEventListener("submit", e=>{e.preventDefault();data.courses.push({id:"c"+Date.now(),name:$("cN").value,instructor:$("cI").value,price:+$("cP").value,visible:true});saveData();closeModal();renderApp();}); });
+
+    document.querySelectorAll("[data-del-event]").forEach(b => b.addEventListener("click", () => { data.events=data.events.filter(x=>x.id!==b.dataset.delEvent); saveData(); renderApp(); }));
+    if ($("addEventBtn")) $("addEventBtn").addEventListener("click", () => { openModal(`<h3>إضافة فعالية</h3><form id="eF"><div class="field"><label>الاسم</label><input id="eN" required></div><div class="f-row"><div class="field"><label>التاريخ</label><input id="eD" type="date" required></div><div class="field"><label>المقاعد</label><input id="eS" type="number" value="30"></div></div><button class="btn btn-primary" type="submit">حفظ</button></form>`); $("eF").addEventListener("submit", e=>{e.preventDefault();data.events.push({id:"e"+Date.now(),name:$("eN").value,date:$("eD").value,seats:+$("eS").value,visible:true});saveData();closeModal();renderApp();}); });
+
+    document.querySelectorAll("[data-del-partner]").forEach(b => b.addEventListener("click", () => { data.partners=data.partners.filter(x=>x.id!==b.dataset.delPartner); saveData(); renderApp(); }));
+    if ($("addPartnerBtn")) $("addPartnerBtn").addEventListener("click", () => { openModal(`<h3>إضافة شريك</h3><form id="ptF"><div class="f-row"><div class="field"><label>الاسم</label><input id="ptN" required></div><div class="field"><label>وصف قصير</label><input id="ptS" placeholder="Tech / Academy"></div></div><button class="btn btn-primary" type="submit">حفظ</button></form>`); $("ptF").addEventListener("submit", e=>{e.preventDefault();data.partners.push({id:"pt"+Date.now(),name:$("ptN").value,sub:$("ptS").value,visible:true});saveData();closeModal();renderApp();}); });
+
+    document.querySelectorAll("[data-toggle-rev]").forEach(b => b.addEventListener("click", () => { const r=data.reviews.find(x=>x.id===b.dataset.toggleRev); if(r){r.approved=!r.approved;saveData();renderApp();} }));
+    document.querySelectorAll("[data-del-rev]").forEach(b => b.addEventListener("click", () => { data.reviews=data.reviews.filter(x=>x.id!==b.dataset.delRev); saveData(); renderApp(); }));
+
+    if ($("addPayBtn")) $("addPayBtn").addEventListener("click", () => { openModal(`<h3>تسجيل دفعة جديدة</h3><form id="pyF"><div class="f-row"><div class="field"><label>العميل</label><input id="pyM" required></div><div class="field"><label>المبلغ (ج.م)</label><input id="pyA" type="number" required></div></div><div class="f-row"><div class="field"><label>الطريقة</label><select id="pyW"><option>إنستا باي</option><option>فودافون كاش</option><option>كاش</option></select></div><div class="field"><label>البند</label><input id="pyC" value="باكدج ساعات"></div></div><button class="btn btn-primary" type="submit">حفظ</button></form>`); $("pyF").addEventListener("submit", e=>{e.preventDefault();data.payments.unshift({id:"py"+Date.now(),member:$("pyM").value,amount:+$("pyA").value,method:$("pyW").value,cat:$("pyC").value,date:new Date().toISOString().slice(0,10)});saveData();closeModal();renderApp();toast("تم تسجيل الدفعة");}); });
+    if ($("expPayBtn")) $("expPayBtn").addEventListener("click", () => exportCSV("sprinto-payments.csv", ["Member","Amount","Method","Category","Date"], data.payments.map(p=>[p.member,p.amount,p.method,p.cat,p.date])));
+
+    if ($("settingsForm")) $("settingsForm").addEventListener("submit", e => {
+      e.preventDefault();
+      data.settings = { phone:$("stPhone").value, landline:$("stLand").value, hours:$("stHours").value, address:$("stAddr").value, linkedin:$("stLi").value, referralReward:$("stRef").value };
+      saveData(); toast("تم حفظ إعدادات الموقع");
+    });
+    if ($("copySqlBtn")) $("copySqlBtn").addEventListener("click", () => { navigator.clipboard && navigator.clipboard.writeText(SQL_SCHEMA); toast("تم نسخ كود SQL لقاعدة بيانات Supabase"); });
+  }
+
+  if (session) renderApp(); else renderLogin();
+})();
+</script>
+</body>
+</html>
